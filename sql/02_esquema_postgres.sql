@@ -42,8 +42,8 @@ CREATE TABLE IF NOT EXISTS tickets (
     status         VARCHAR(20)    NOT NULL CHECK (status IN ('RESERVADO', 'VENDIDO')),
     file_name      VARCHAR(100),
     efs_path       VARCHAR(300),
-    s3_key         VARCHAR(300),
-    uploaded_to_s3 BOOLEAN        NOT NULL,
+    s3key          VARCHAR(300),
+    uploaded_tos3  BOOLEAN        NOT NULL,
     created_at     TIMESTAMP      NOT NULL,
     updated_at     TIMESTAMP
 );

@@ -40,8 +40,8 @@ CREATE TABLE tickets (
     status         VARCHAR2(20)   NOT NULL CHECK (status IN ('RESERVADO', 'VENDIDO')),
     file_name      VARCHAR2(100),
     efs_path       VARCHAR2(300),
-    s3_key         VARCHAR2(300),
-    uploaded_to_s3 NUMBER(1)      NOT NULL,
+    s3key          VARCHAR2(300),
+    uploaded_tos3  NUMBER(1)      NOT NULL,
     created_at     TIMESTAMP      NOT NULL,
     updated_at     TIMESTAMP
 );

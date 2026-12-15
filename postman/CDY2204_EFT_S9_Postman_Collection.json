@@ -1,0 +1,1434 @@
+{
+  "info": {
+    "name": "CDY2204 EFT S9 - Cloud Native (BFF + Eventos + Tickets + RabbitMQ + Azure AD)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Ejecutar en orden. Completar variables (baseUrl, tenantId, clientIdApi, clientIdGestor/secretGestor, clientIdDescarga/secretDescarga). Los secretos no se suben a Git."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://REEMPLAZAR.execute-api.us-east-1.amazonaws.com"
+    },
+    {
+      "key": "ec2Url",
+      "value": "http://54.161.112.99:8082"
+    },
+    {
+      "key": "tenantId",
+      "value": ""
+    },
+    {
+      "key": "clientIdApi",
+      "value": ""
+    },
+    {
+      "key": "clientIdGestor",
+      "value": ""
+    },
+    {
+      "key": "secretGestor",
+      "value": ""
+    },
+    {
+      "key": "clientIdDescarga",
+      "value": ""
+    },
+    {
+      "key": "secretDescarga",
+      "value": ""
+    },
+    {
+      "key": "tokenGestor",
+      "value": ""
+    },
+    {
+      "key": "tokenDescarga",
+      "value": ""
+    },
+    {
+      "key": "eventoId",
+      "value": ""
+    },
+    {
+      "key": "eventoCodigo",
+      "value": ""
+    },
+    {
+      "key": "ticketId",
+      "value": ""
+    },
+    {
+      "key": "ticketId2",
+      "value": ""
+    },
+    {
+      "key": "ticketId3",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "A. Autenticación (Azure AD)",
+      "item": [
+        {
+          "name": "A1 Token rol GESTOR",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Token emitido (200)', () => pm.response.to.have.status(200));",
+                  "const t = pm.response.json().access_token;",
+                  "pm.collectionVariables.set('tokenGestor', t);",
+                  "const p = JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));",
+                  "console.log('roles del token:', JSON.stringify(p.roles));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "client_credentials"
+                },
+                {
+                  "key": "client_id",
+                  "value": "{{clientIdGestor}}"
+                },
+                {
+                  "key": "client_secret",
+                  "value": "{{secretGestor}}"
+                },
+                {
+                  "key": "scope",
+                  "value": "api://{{clientIdApi}}/.default"
+                }
+              ]
+            },
+            "url": {
+              "raw": "https://login.microsoftonline.com/{{tenantId}}/oauth2/v2.0/token",
+              "protocol": "https",
+              "host": [
+                "login",
+                "microsoftonline",
+                "com"
+              ],
+              "path": [
+                "{{tenantId}}",
+                "oauth2",
+                "v2.0",
+                "token"
+              ]
+            }
+          }
+        },
+        {
+          "name": "A2 Token rol DESCARGA",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Token emitido (200)', () => pm.response.to.have.status(200));",
+                  "const t = pm.response.json().access_token;",
+                  "pm.collectionVariables.set('tokenDescarga', t);",
+                  "const p = JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));",
+                  "console.log('roles del token:', JSON.stringify(p.roles));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "client_credentials"
+                },
+                {
+                  "key": "client_id",
+                  "value": "{{clientIdDescarga}}"
+                },
+                {
+                  "key": "client_secret",
+                  "value": "{{secretDescarga}}"
+                },
+                {
+                  "key": "scope",
+                  "value": "api://{{clientIdApi}}/.default"
+                }
+              ]
+            },
+            "url": {
+              "raw": "https://login.microsoftonline.com/{{tenantId}}/oauth2/v2.0/token",
+              "protocol": "https",
+              "host": [
+                "login",
+                "microsoftonline",
+                "com"
+              ],
+              "path": [
+                "{{tenantId}}",
+                "oauth2",
+                "v2.0",
+                "token"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "B. Seguridad (API Gateway y Spring Security)",
+      "item": [
+        {
+          "name": "B1 Sin token -> 401 del API Gateway",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/bff/eventos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bff",
+                "eventos"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('401 sin token', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "B2 Token inválido -> 401 del API Gateway",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer token.invalido.123"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/bff/eventos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bff",
+                "eventos"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('401 token inválido', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "B3 BFF directo en la EC2 sin token -> 401 de Spring",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{ec2Url}}/bff/eventos",
+              "host": [
+                "{{ec2Url}}"
+              ],
+              "path": [
+                "bff",
+                "eventos"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('401 de Spring Security', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "B4 Frontend público (página con login Azure)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/app/index.html",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "app",
+                "index.html"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('La página del frontend responde', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "C. Eventos (rol GESTOR)",
+      "item": [
+        {
+          "name": "C1 Listar eventos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/bff/eventos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bff",
+                "eventos"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenGestor}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 200', () => pm.response.to.have.status(200));",
+                  "const ev = pm.response.json();",
+                  "pm.collectionVariables.set('eventoId', ev[0].id);",
+                  "pm.collectionVariables.set('eventoCodigo', ev[0].codigo);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "C2 Agregar un evento",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/bff/eventos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bff",
+                "eventos"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenGestor}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"EVT-{{$randomInt}}\",\n  \"nombre\": \"Concierto Sinfónico\",\n  \"fecha\": \"2027-03-10T20:00:00\",\n  \"precio\": 30000,\n  \"entradasDisponibles\": 120\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Evento creado (201)', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "D. Compra y PRODUCTOR de cola (rol GESTOR)",
+      "item": [
+        {
+          "name": "D1 Comprar entradas (resumen + tickets + cola 1)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/bff/compras",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bff",
+                "compras"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenGestor}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eventoId\": \"{{eventoId}}\",\n  \"cantidad\": 2,\n  \"userId\": \"USR-100\",\n  \"userName\": \"Giovanni Bencini\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Compra creada (201)', () => pm.response.to.have.status(201));",
+                  "const r = pm.response.json();",
+                  "pm.collectionVariables.set('ticketId', r.tickets[0].id);",
+                  "pm.collectionVariables.set('ticketId2', r.tickets[1].id);",
+                  "pm.test('Mensaje en la cola 1', () => pm.expect(pm.response.headers.get('X-Queue-Result')).to.eql('COLA_1'));",
+                  "pm.test('Total = cantidad x precio unitario', () => pm.expect(Number(r.compra.total)).to.eql(r.compra.cantidad * Number(r.compra.precioUnitario)));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "D2 Comprar con fallo simulado (mensaje a la cola 2)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Simulate-Queue-Failure",
+                "value": "true"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/bff/compras",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bff",
+                "compras"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenGestor}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eventoId\": \"{{eventoId}}\",\n  \"cantidad\": 1,\n  \"userId\": \"USR-200\",\n  \"userName\": \"Cliente Dos\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('La compra se crea igual (201)', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('ticketId3', pm.response.json().tickets[0].id);",
+                  "pm.test('Mensaje en la cola 2', () => pm.expect(pm.response.headers.get('X-Queue-Result')).to.eql('COLA_2'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "D3 Estado de las colas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/bff/queue/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bff",
+                "queue",
+                "status"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenGestor}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "D4 Mensajes con error (cola 2)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/bff/queue/errors",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bff",
+                "queue",
+                "errors"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenGestor}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "E. CONSUMIDOR de cola: cola 1 -> base de datos en la nube (rol GESTOR)",
+      "item": [
+        {
+          "name": "E1 Consumir cola 1 y guardar en RDS",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/bff/queue/consume?max=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bff",
+                "queue",
+                "consume"
+              ],
+              "query": [
+                {
+                  "key": "max",
+                  "value": "10"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenGestor}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Mensajes guardados en la base', () => pm.expect(pm.response.json().savedInDatabase).to.be.above(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "E2 Mensajes guardados (tabla mensajes_cola)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/bff/queue/saved",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bff",
+                "queue",
+                "saved"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenGestor}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "E3 Estado de las colas (cola 1 vacía)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/bff/queue/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bff",
+                "queue",
+                "status"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenGestor}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "F. Tickets, S3 y estadísticas (rol GESTOR)",
+      "item": [
+        {
+          "name": "F1 Subir ticket a S3",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/bff/tickets/{{ticketId}}/upload",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bff",
+                "tickets",
+                "{{ticketId}}",
+                "upload"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenGestor}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "F2 Historial de tickets",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/bff/tickets?eventId={{eventoCodigo}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bff",
+                "tickets"
+              ],
+              "query": [
+                {
+                  "key": "eventId",
+                  "value": "{{eventoCodigo}}"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenGestor}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "F3 Obtener ticket",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/bff/tickets/{{ticketId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bff",
+                "tickets",
+                "{{ticketId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenGestor}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "F4 Modificar ticket (asiento y estado) -> cola 1",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/bff/tickets/{{ticketId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bff",
+                "tickets",
+                "{{ticketId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenGestor}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"seat\": \"B-01\",\n  \"status\": \"VENDIDO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "F5 Estadísticas del evento",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/bff/eventos/{{eventoCodigo}}/stats",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bff",
+                "eventos",
+                "{{eventoCodigo}}",
+                "stats"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenGestor}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "F6 Eliminar ticket -> cola 1",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/bff/tickets/{{ticketId2}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bff",
+                "tickets",
+                "{{ticketId2}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenGestor}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Eliminado (204)', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "G. Roles: DESCARGA solo descarga, GESTOR no descarga",
+      "item": [
+        {
+          "name": "G1 DESCARGA: descargar ticket (PDF) -> 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/bff/tickets/{{ticketId}}/download",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bff",
+                "tickets",
+                "{{ticketId}}",
+                "download"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenDescarga}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "G2 DESCARGA: descargar por usuario (ZIP) -> 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/bff/tickets/user/USR-100/download",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bff",
+                "tickets",
+                "user",
+                "USR-100",
+                "download"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenDescarga}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "G3 DESCARGA: descargar por evento (ZIP) -> 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/bff/tickets/event/{{eventoCodigo}}/download",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bff",
+                "tickets",
+                "event",
+                "{{eventoCodigo}}",
+                "download"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenDescarga}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "G4 DESCARGA: historial -> 403",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/bff/tickets",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bff",
+                "tickets"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenDescarga}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403 sin el rol GESTOR', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "G5 DESCARGA: eventos -> 403",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/bff/eventos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bff",
+                "eventos"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenDescarga}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "G6 DESCARGA: comprar -> 403",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/bff/compras",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bff",
+                "compras"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenDescarga}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eventoId\": \"{{eventoId}}\",\n  \"cantidad\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "G7 DESCARGA: colas -> 403",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/bff/queue/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bff",
+                "queue",
+                "status"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenDescarga}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "G8 GESTOR: descargar -> 403 (solo el rol DESCARGA descarga)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/bff/tickets/{{ticketId}}/download",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bff",
+                "tickets",
+                "{{ticketId}}",
+                "download"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenGestor}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "H. Limpieza opcional",
+      "item": [
+        {
+          "name": "H1 Eliminar ticket del fallo simulado",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/bff/tickets/{{ticketId3}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bff",
+                "tickets",
+                "{{ticketId3}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenGestor}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "H2 Eliminar el ticket principal",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/bff/tickets/{{ticketId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bff",
+                "tickets",
+                "{{ticketId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenGestor}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

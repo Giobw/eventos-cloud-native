@@ -1,0 +1,565 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "api-eventos-eft",
+    "description": "API de Eventos y Tickets (CDY2204 EFT S9): todos los endpoints del BFF registrados con authorizer JWT de Azure AD",
+    "version": "1.0"
+  },
+  "paths": {
+    "/bff/eventos": {
+      "get": {
+        "summary": "Listar eventos",
+        "x-amazon-apigateway-integration": {
+          "type": "http_proxy",
+          "httpMethod": "GET",
+          "uri": "http://54.161.112.99:8082/bff/eventos",
+          "payloadFormatVersion": "1.0",
+          "connectionType": "INTERNET"
+        },
+        "responses": {
+          "default": {
+            "description": "Respuesta del BFF"
+          }
+        },
+        "security": [
+          {
+            "azure-ad": []
+          }
+        ]
+      },
+      "post": {
+        "summary": "Agregar un evento",
+        "x-amazon-apigateway-integration": {
+          "type": "http_proxy",
+          "httpMethod": "POST",
+          "uri": "http://54.161.112.99:8082/bff/eventos",
+          "payloadFormatVersion": "1.0",
+          "connectionType": "INTERNET"
+        },
+        "responses": {
+          "default": {
+            "description": "Respuesta del BFF"
+          }
+        },
+        "security": [
+          {
+            "azure-ad": []
+          }
+        ]
+      }
+    },
+    "/bff/eventos/{id}": {
+      "get": {
+        "summary": "Obtener un evento",
+        "x-amazon-apigateway-integration": {
+          "type": "http_proxy",
+          "httpMethod": "GET",
+          "uri": "http://54.161.112.99:8082/bff/eventos/{id}",
+          "payloadFormatVersion": "1.0",
+          "connectionType": "INTERNET"
+        },
+        "responses": {
+          "default": {
+            "description": "Respuesta del BFF"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "azure-ad": []
+          }
+        ]
+      }
+    },
+    "/bff/eventos/{id}/stats": {
+      "get": {
+        "summary": "Estadísticas de un evento",
+        "x-amazon-apigateway-integration": {
+          "type": "http_proxy",
+          "httpMethod": "GET",
+          "uri": "http://54.161.112.99:8082/bff/eventos/{id}/stats",
+          "payloadFormatVersion": "1.0",
+          "connectionType": "INTERNET"
+        },
+        "responses": {
+          "default": {
+            "description": "Respuesta del BFF"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "azure-ad": []
+          }
+        ]
+      }
+    },
+    "/bff/compras": {
+      "post": {
+        "summary": "Comprar entradas (productor de cola)",
+        "x-amazon-apigateway-integration": {
+          "type": "http_proxy",
+          "httpMethod": "POST",
+          "uri": "http://54.161.112.99:8082/bff/compras",
+          "payloadFormatVersion": "1.0",
+          "connectionType": "INTERNET"
+        },
+        "responses": {
+          "default": {
+            "description": "Respuesta del BFF"
+          }
+        },
+        "security": [
+          {
+            "azure-ad": []
+          }
+        ]
+      },
+      "get": {
+        "summary": "Listar compras",
+        "x-amazon-apigateway-integration": {
+          "type": "http_proxy",
+          "httpMethod": "GET",
+          "uri": "http://54.161.112.99:8082/bff/compras",
+          "payloadFormatVersion": "1.0",
+          "connectionType": "INTERNET"
+        },
+        "responses": {
+          "default": {
+            "description": "Respuesta del BFF"
+          }
+        },
+        "security": [
+          {
+            "azure-ad": []
+          }
+        ]
+      }
+    },
+    "/bff/compras/{id}": {
+      "get": {
+        "summary": "Obtener una compra",
+        "x-amazon-apigateway-integration": {
+          "type": "http_proxy",
+          "httpMethod": "GET",
+          "uri": "http://54.161.112.99:8082/bff/compras/{id}",
+          "payloadFormatVersion": "1.0",
+          "connectionType": "INTERNET"
+        },
+        "responses": {
+          "default": {
+            "description": "Respuesta del BFF"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "azure-ad": []
+          }
+        ]
+      }
+    },
+    "/bff/tickets": {
+      "get": {
+        "summary": "Historial de tickets",
+        "x-amazon-apigateway-integration": {
+          "type": "http_proxy",
+          "httpMethod": "GET",
+          "uri": "http://54.161.112.99:8082/bff/tickets",
+          "payloadFormatVersion": "1.0",
+          "connectionType": "INTERNET"
+        },
+        "responses": {
+          "default": {
+            "description": "Respuesta del BFF"
+          }
+        },
+        "security": [
+          {
+            "azure-ad": []
+          }
+        ]
+      }
+    },
+    "/bff/tickets/{id}": {
+      "get": {
+        "summary": "Obtener un ticket",
+        "x-amazon-apigateway-integration": {
+          "type": "http_proxy",
+          "httpMethod": "GET",
+          "uri": "http://54.161.112.99:8082/bff/tickets/{id}",
+          "payloadFormatVersion": "1.0",
+          "connectionType": "INTERNET"
+        },
+        "responses": {
+          "default": {
+            "description": "Respuesta del BFF"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "azure-ad": []
+          }
+        ]
+      },
+      "put": {
+        "summary": "Modificar un ticket",
+        "x-amazon-apigateway-integration": {
+          "type": "http_proxy",
+          "httpMethod": "PUT",
+          "uri": "http://54.161.112.99:8082/bff/tickets/{id}",
+          "payloadFormatVersion": "1.0",
+          "connectionType": "INTERNET"
+        },
+        "responses": {
+          "default": {
+            "description": "Respuesta del BFF"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "azure-ad": []
+          }
+        ]
+      },
+      "delete": {
+        "summary": "Eliminar un ticket",
+        "x-amazon-apigateway-integration": {
+          "type": "http_proxy",
+          "httpMethod": "DELETE",
+          "uri": "http://54.161.112.99:8082/bff/tickets/{id}",
+          "payloadFormatVersion": "1.0",
+          "connectionType": "INTERNET"
+        },
+        "responses": {
+          "default": {
+            "description": "Respuesta del BFF"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "azure-ad": []
+          }
+        ]
+      }
+    },
+    "/bff/tickets/{id}/upload": {
+      "post": {
+        "summary": "Subir ticket a S3",
+        "x-amazon-apigateway-integration": {
+          "type": "http_proxy",
+          "httpMethod": "POST",
+          "uri": "http://54.161.112.99:8082/bff/tickets/{id}/upload",
+          "payloadFormatVersion": "1.0",
+          "connectionType": "INTERNET"
+        },
+        "responses": {
+          "default": {
+            "description": "Respuesta del BFF"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "azure-ad": []
+          }
+        ]
+      }
+    },
+    "/bff/tickets/{id}/download": {
+      "get": {
+        "summary": "Descargar ticket (rol DESCARGA)",
+        "x-amazon-apigateway-integration": {
+          "type": "http_proxy",
+          "httpMethod": "GET",
+          "uri": "http://54.161.112.99:8082/bff/tickets/{id}/download",
+          "payloadFormatVersion": "1.0",
+          "connectionType": "INTERNET"
+        },
+        "responses": {
+          "default": {
+            "description": "Respuesta del BFF"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "azure-ad": []
+          }
+        ]
+      }
+    },
+    "/bff/tickets/user/{userId}/download": {
+      "get": {
+        "summary": "Descargar tickets de un usuario (rol DESCARGA)",
+        "x-amazon-apigateway-integration": {
+          "type": "http_proxy",
+          "httpMethod": "GET",
+          "uri": "http://54.161.112.99:8082/bff/tickets/user/{userId}/download",
+          "payloadFormatVersion": "1.0",
+          "connectionType": "INTERNET"
+        },
+        "responses": {
+          "default": {
+            "description": "Respuesta del BFF"
+          }
+        },
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "azure-ad": []
+          }
+        ]
+      }
+    },
+    "/bff/tickets/event/{eventId}/download": {
+      "get": {
+        "summary": "Descargar tickets de un evento (rol DESCARGA)",
+        "x-amazon-apigateway-integration": {
+          "type": "http_proxy",
+          "httpMethod": "GET",
+          "uri": "http://54.161.112.99:8082/bff/tickets/event/{eventId}/download",
+          "payloadFormatVersion": "1.0",
+          "connectionType": "INTERNET"
+        },
+        "responses": {
+          "default": {
+            "description": "Respuesta del BFF"
+          }
+        },
+        "parameters": [
+          {
+            "name": "eventId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "azure-ad": []
+          }
+        ]
+      }
+    },
+    "/bff/queue/consume": {
+      "post": {
+        "summary": "Consumir cola 1 y guardar en la base (consumidor)",
+        "x-amazon-apigateway-integration": {
+          "type": "http_proxy",
+          "httpMethod": "POST",
+          "uri": "http://54.161.112.99:8082/bff/queue/consume",
+          "payloadFormatVersion": "1.0",
+          "connectionType": "INTERNET"
+        },
+        "responses": {
+          "default": {
+            "description": "Respuesta del BFF"
+          }
+        },
+        "security": [
+          {
+            "azure-ad": []
+          }
+        ]
+      }
+    },
+    "/bff/queue/status": {
+      "get": {
+        "summary": "Estado de las colas",
+        "x-amazon-apigateway-integration": {
+          "type": "http_proxy",
+          "httpMethod": "GET",
+          "uri": "http://54.161.112.99:8082/bff/queue/status",
+          "payloadFormatVersion": "1.0",
+          "connectionType": "INTERNET"
+        },
+        "responses": {
+          "default": {
+            "description": "Respuesta del BFF"
+          }
+        },
+        "security": [
+          {
+            "azure-ad": []
+          }
+        ]
+      }
+    },
+    "/bff/queue/errors": {
+      "get": {
+        "summary": "Mensajes de la cola 2 (errores)",
+        "x-amazon-apigateway-integration": {
+          "type": "http_proxy",
+          "httpMethod": "GET",
+          "uri": "http://54.161.112.99:8082/bff/queue/errors",
+          "payloadFormatVersion": "1.0",
+          "connectionType": "INTERNET"
+        },
+        "responses": {
+          "default": {
+            "description": "Respuesta del BFF"
+          }
+        },
+        "security": [
+          {
+            "azure-ad": []
+          }
+        ]
+      }
+    },
+    "/bff/queue/saved": {
+      "get": {
+        "summary": "Mensajes guardados en la base",
+        "x-amazon-apigateway-integration": {
+          "type": "http_proxy",
+          "httpMethod": "GET",
+          "uri": "http://54.161.112.99:8082/bff/queue/saved",
+          "payloadFormatVersion": "1.0",
+          "connectionType": "INTERNET"
+        },
+        "responses": {
+          "default": {
+            "description": "Respuesta del BFF"
+          }
+        },
+        "security": [
+          {
+            "azure-ad": []
+          }
+        ]
+      }
+    },
+    "/app/{proxy+}": {
+      "get": {
+        "summary": "Frontend (páginas estáticas)",
+        "x-amazon-apigateway-integration": {
+          "type": "http_proxy",
+          "httpMethod": "GET",
+          "uri": "http://54.161.112.99:8082/app/{proxy}",
+          "payloadFormatVersion": "1.0",
+          "connectionType": "INTERNET"
+        },
+        "responses": {
+          "default": {
+            "description": "Respuesta del BFF"
+          }
+        },
+        "parameters": [
+          {
+            "name": "proxy",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "azure-ad": {
+        "type": "oauth2",
+        "x-amazon-apigateway-authorizer": {
+          "type": "jwt",
+          "identitySource": "$request.header.Authorization",
+          "jwtConfiguration": {
+            "issuer": "https://login.microsoftonline.com/8d4d783f-884a-4d10-ad5e-11a9dafe096b/v2.0",
+            "audience": [
+              "6fcf267e-2dba-4ac9-b0c3-aabd3e4a3942"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "x-amazon-apigateway-importexport-version": "1.0"
+}

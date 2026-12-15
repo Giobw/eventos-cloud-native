@@ -1,0 +1,32 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: eventos-service
+  datasource:
+    # Base de datos relacional en la nube (Amazon RDS PostgreSQL): DB_URL=jdbc:postgresql://<endpoint>:5432/eftdb
+    # Si no se define DB_URL se usa H2 en archivo (solo para desarrollo local y pruebas).
+    url: ${DB_URL:jdbc:h2:file:${DB_PATH:./data/eventosdb}}
+    username: ${DB_USER:sa}
+    password: ${DB_PASSWORD:}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+
+app:
+  seed-events: ${SEED_EVENTS:true}
+  security:
+    # Validación de tokens JWT emitidos por Azure AD (IDaaS).
+    jwk-set-uri: ${JWT_JWK_SET_URI:}
+    issuer: ${JWT_ISSUER:}
+    audience: ${JWT_AUDIENCE:}
+    # Claim del token con los roles (App roles de Azure AD): GESTOR y DESCARGA.
+    role-claims: ${JWT_ROLE_CLAIMS:roles}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

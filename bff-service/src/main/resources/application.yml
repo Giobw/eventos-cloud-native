@@ -1,0 +1,54 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: bff-service
+  datasource:
+    # Base de datos relacional en la nube (Amazon RDS PostgreSQL): DB_URL=jdbc:postgresql://<endpoint>:5432/eftdb
+    # Si no se define DB_URL se usa H2 en archivo (solo para desarrollo local y pruebas).
+    url: ${DB_URL:jdbc:h2:file:${DB_PATH:./data/bffdb}}
+    username: ${DB_USER:sa}
+    password: ${DB_PASSWORD:}
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+    # Confirmación del broker por cada mensaje: permite detectar el fallo de envío y pasar a la cola 2
+    publisher-confirm-type: simple
+    connection-timeout: 3000
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+
+app:
+  services:
+    # Microservicios internos (solo alcanzables dentro de la red Docker)
+    tickets-url: ${TICKETS_URL:http://localhost:8080}
+    eventos-url: ${EVENTOS_URL:http://localhost:8081}
+  frontend:
+    # Datos públicos para el login del frontend (Microsoft Entra ID)
+    tenant-id: ${AZURE_TENANT_ID:}
+    client-id: ${SPA_CLIENT_ID:}
+  security:
+    # Validación de tokens JWT emitidos por Azure AD (IDaaS).
+    jwk-set-uri: ${JWT_JWK_SET_URI:}
+    issuer: ${JWT_ISSUER:}
+    audience: ${JWT_AUDIENCE:}
+    # Claim del token con los roles (App roles de Azure AD): GESTOR y DESCARGA.
+    role-claims: ${JWT_ROLE_CLAIMS:roles}
+  queue:
+    confirm-timeout-ms: ${QUEUE_CONFIRM_TIMEOUT_MS:5000}
+    # Permite la cabecera X-Simulate-Queue-Failure: true para demostrar el paso a la cola 2
+    allow-failure-simulation: ${QUEUE_ALLOW_FAILURE_SIMULATION:true}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  health:
+    rabbit:
+      enabled: false  # el health del pipeline no debe depender de RabbitMQ

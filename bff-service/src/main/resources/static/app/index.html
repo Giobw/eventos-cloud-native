@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Eventos y Tickets · Cloud Native</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="logo">🎟</span>
+      <div>
+        <h1>Eventos y Tickets</h1>
+        <p>Venta de entradas · Desarrollo Cloud Native</p>
+      </div>
+    </div>
+    <div class="session">
+      <div id="userBox" hidden>
+        <strong id="userName"></strong>
+        <div id="roles" class="roles"></div>
+      </div>
+      <button id="btnLogin" class="btn primary" type="button">Iniciar sesión con Microsoft</button>
+      <button id="btnLogout" class="btn" type="button" hidden>Cerrar sesión</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="aviso" class="card notice" hidden></section>
+
+    <section id="anon" class="card">
+      <h2>Bienvenido</h2>
+      <p>Inicia sesión con tu cuenta de Microsoft (Azure AD) para ver los eventos, comprar entradas y descargar tus tickets.
+         La autenticación la realiza Azure AD; el API Gateway y los microservicios validan tu token en cada solicitud.</p>
+    </section>
+
+    <div id="app" hidden>
+      <section class="card">
+        <div class="row"><h2>Eventos disponibles</h2><button id="btnEventos" class="btn small" type="button">Actualizar</button></div>
+        <div id="eventos" class="grid"></div>
+      </section>
+
+      <section id="resumen" class="card" hidden>
+        <h2>Resumen de tu compra</h2>
+        <table class="table" id="tablaResumen"></table>
+        <h3>Tickets generados</h3>
+        <ul id="ticketsCompra" class="list"></ul>
+        <p id="colaInfo" class="muted"></p>
+      </section>
+
+      <section class="card">
+        <div class="row"><h2>Mis tickets</h2><button id="btnTickets" class="btn small" type="button">Actualizar</button></div>
+        <p class="muted">Descargar un ticket requiere el rol <b>DESCARGA</b>.</p>
+        <ul id="misTickets" class="list"></ul>
+      </section>
+
+      <section class="card">
+        <div class="row"><h2>Estado de las colas</h2><button id="btnColas" class="btn small" type="button">Actualizar</button></div>
+        <div id="colas" class="muted">—</div>
+      </section>
+    </div>
+  </main>
+
+  <footer>Duoc UC · CDY2204 Desarrollo Cloud Native · Frontend → Azure AD → API Gateway → BFF → microservicios</footer>
+
+  <script src="vendor/msal-browser.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

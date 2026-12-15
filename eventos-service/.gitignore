@@ -1,0 +1,9 @@
+target/
+data/
+efs/
+.idea/
+.vscode/
+*.iml
+*.log
+.env
+efs/

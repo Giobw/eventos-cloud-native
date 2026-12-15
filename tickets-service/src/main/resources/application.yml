@@ -1,0 +1,44 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: tickets-service
+  datasource:
+    # Base de datos relacional en la nube (Amazon RDS PostgreSQL): DB_URL=jdbc:postgresql://<endpoint>:5432/eftdb
+    # Si no se define DB_URL se usa H2 en archivo (solo para desarrollo local y pruebas).
+    url: ${DB_URL:jdbc:h2:file:${DB_PATH:./data/ticketsdb}}
+    username: ${DB_USER:sa}
+    password: ${DB_PASSWORD:}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+  servlet:
+    multipart:
+      max-file-size: 10MB
+
+app:
+  security:
+    # Validación de tokens JWT emitidos por Azure AD (IDaaS).
+    # issuer: quién emite el token (las claves públicas se descubren desde ahí); jwk-set-uri es opcional.
+    # audience: para quién es el token (Application (client) ID de la app registrada en Azure).
+    jwk-set-uri: ${JWT_JWK_SET_URI:}
+    issuer: ${JWT_ISSUER:}
+    audience: ${JWT_AUDIENCE:}
+    # Claim del token con los roles (App roles de Azure AD): GESTOR y DESCARGA.
+    role-claims: ${JWT_ROLE_CLAIMS:roles}
+  storage:
+    # Carpeta donde se monta el EFS dentro del contenedor (-v /mnt/efs:/app/efs)
+    efs-path: ${EFS_PATH:./efs}
+  s3:
+    bucket: ${S3_BUCKET:}
+    region: ${AWS_REGION:us-east-1}
+    # true = cada ticket generado se sube automáticamente a S3
+    auto-upload: ${S3_AUTO_UPLOAD:true}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

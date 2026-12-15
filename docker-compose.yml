@@ -1,0 +1,65 @@
+# Desarrollo local: RabbitMQ + los tres microservicios en una red Docker.
+# Solo el BFF publica un puerto (8082); tickets y eventos quedan internos, igual que en la nube.
+# Uso: copiar .env.example a .env, completarlo y ejecutar:  docker compose up -d --build
+services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-guest}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-guest}
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+
+  tickets-service:
+    build: ./tickets-service
+    environment:
+      S3_BUCKET: ${S3_BUCKET:-}
+      AWS_REGION: ${AWS_REGION:-us-east-1}
+      JWT_ISSUER: ${JWT_ISSUER:-}
+      JWT_AUDIENCE: ${JWT_AUDIENCE:-}
+      # Para usar RDS en vez de H2 local, define DB_URL, DB_USER y DB_PASSWORD (descomenta):
+      # DB_URL: ${DB_URL}
+      # DB_USER: ${DB_USER}
+      # DB_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - efs-local:/app/efs
+
+  eventos-service:
+    build: ./eventos-service
+    environment:
+      JWT_ISSUER: ${JWT_ISSUER:-}
+      JWT_AUDIENCE: ${JWT_AUDIENCE:-}
+      # Para usar RDS en vez de H2 local, define DB_URL, DB_USER y DB_PASSWORD (descomenta):
+      # DB_URL: ${DB_URL}
+      # DB_USER: ${DB_USER}
+      # DB_PASSWORD: ${DB_PASSWORD}
+
+  bff-service:
+    build: ./bff-service
+    ports:
+      - "8082:8082"
+    depends_on:
+      - rabbitmq
+      - tickets-service
+      - eventos-service
+    environment:
+      TICKETS_URL: http://tickets-service:8080
+      EVENTOS_URL: http://eventos-service:8081
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USER: ${RABBITMQ_USER:-guest}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-guest}
+      AZURE_TENANT_ID: ${AZURE_TENANT_ID:-}
+      SPA_CLIENT_ID: ${SPA_CLIENT_ID:-}
+      JWT_ISSUER: ${JWT_ISSUER:-}
+      JWT_AUDIENCE: ${JWT_AUDIENCE:-}
+      # Para usar RDS en vez de H2 local, define DB_URL, DB_USER y DB_PASSWORD (descomenta):
+      # DB_URL: ${DB_URL}
+      # DB_USER: ${DB_USER}
+      # DB_PASSWORD: ${DB_PASSWORD}
+
+volumes:
+  rabbitmq-data:
+  efs-local:

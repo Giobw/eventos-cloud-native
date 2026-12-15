@@ -87,11 +87,21 @@
     msalApp.logoutRedirect({ account: account });
   }
 
-  function roles() {
-    return (account && account.idTokenClaims && account.idTokenClaims.roles) || [];
+  // Los roles de la API (GESTOR / DESCARGA) viajan en el token de ACCESO, no en el de identidad.
+  let rolesToken = [];
+  function roles() { return rolesToken; }
+
+  async function cargarRoles() {
+    try {
+      const t = await token();
+      const payload = JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+      rolesToken = Array.isArray(payload.roles) ? payload.roles : [];
+    } catch (e) {
+      rolesToken = [];
+    }
   }
 
-  function pintarSesion() {
+  async function pintarSesion() {
     const conectado = !!account;
     $('btnLogin').hidden = conectado;
     $('btnLogout').hidden = !conectado;
@@ -100,6 +110,7 @@
     $('app').hidden = !conectado;
     if (!conectado) return;
     $('userName').textContent = account.name || account.username;
+    await cargarRoles();
     $('roles').replaceChildren(...(roles().length
       ? roles().map((r) => h('span', { class: 'chip' }, r))
       : [h('span', { class: 'muted' }, 'sin roles asignados')]));
